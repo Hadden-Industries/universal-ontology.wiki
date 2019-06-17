@@ -43,7 +43,7 @@ If a new class, subclass, or individual is added, it **MUST** have the following
 ***
 
 # Modifying classes
-When changing any information about an existing class, the following attributes **MUST** be added:
+When changing any information about an existing class, the following annotations **MUST** be added:
 
 * `dcterms:modified`
 
@@ -58,3 +58,33 @@ The following attributes **MAY** be added:
     _If_ the person who changed this class in the Ontology is different to the one referenced in `dc:creator`.
 
     **MUST** be an IRI of the modifier's [ORCID](https://orcid.org/).
+
+***
+
+# Optional Annotations
+
+* `dcterms:references`
+
+    Annotation for the documents referenced in such a way as to make them indispensable for the application of the referencing document. This enables traceability of the origin of the class.
+
+    **MAY** occur multiple times.
+
+* `rdfs:seeAlso`
+
+    Uniform Resource Locator to a resource that clarifies the origin of the term, or provides useful supplemental information.
+
+    **MUST** have the data type of `xsd:anyURI`.
+
+    **MAY** occur multiple times.
+
+* `uc:acronym`
+
+    Universal Core ontology annotation for the abbreviation formed from the initial letters of other words and pronounced as a word.
+
+    **MUST** occur only once.
+
+* `uc:synonym`
+
+    Universal Core ontology annotation for the word or phrase that means exactly or nearly the same as another word or phrase in the same language.
+
+    **MAY** occur multiple times.
