@@ -51,7 +51,7 @@ When changing any information about an existing class, the following annotations
 
     **MUST** have the data type of `xsd:dateTime`, and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time).
 
-The following attributes **MAY** be added:
+The following annotations **MAY** be added:
 
 * `dc:contributor`
 
