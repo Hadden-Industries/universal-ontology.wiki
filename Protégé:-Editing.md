@@ -36,6 +36,25 @@ If a new class, subclass, or individual is added, it **MUST** have the following
 
     The class name in [UpperCamelCase](https://en.wiktionary.org/wiki/UpperCamelCase).
 
-    **MUST** be the same as the `dcterms:title` with non-alphanumeric characters removed.
+    **MUST** be the same as the `dcterms:title` in the same language, with non-alphanumeric characters removed.
 
     **MUST** have a language attribute (`xml:lang`) to specify the language of the label.
+
+***
+
+# Modifying classes
+When changing any information about an existing class, the following attributes **MUST** be added:
+
+* `dcterms:modified`
+
+    The date and time that the class was changed in the Ontology.
+
+    **MUST** have the data type of `xsd:dateTime`, and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time).
+
+The following attributes **MAY** be added:
+
+* `dc:contributor`
+
+    _If_ the person who changed this class in the Ontology is different to the one referenced in `dc:creator`.
+
+    **MUST** be an IRI of the modifier's [ORCID](https://orcid.org/).
