@@ -24,7 +24,9 @@ If a new class, subclass, or individual is added, it **MUST** have the following
 
 * `dcterms:identifier`
 
-    The [Universally Unique IDentifier (UUID)](https://en.wikipedia.org/wiki/Universally_unique_identifier) of the class as an IRI, that can be used to unambiguously refer to this class, expressed as an [Uniform Resource Name (URN)](https://tools.ietf.org/html/rfc8141) in the [UUID namespace](https://tools.ietf.org/html/rfc4122).
+    The (version 4) [Universally Unique IDentifier (UUID)](https://en.wikipedia.org/wiki/Universally_unique_identifier) of the class as an IRI, that can be used to unambiguously refer to this class, expressed as an [Uniform Resource Name (URN)](https://tools.ietf.org/html/rfc8141) in the [UUID namespace](https://tools.ietf.org/html/rfc4122). At least one UUID **MUST** be present.
+
+    Other identifiers may be added, but they **MUST** be unique to that item throughout the Ontology.
 
 * `dcterms:title`
 
@@ -65,15 +67,13 @@ The following annotations **MAY** be added:
 
 * `dcterms:references`
 
-    Annotation for the documents referenced in such a way as to make them indispensable for the application of the referencing document. This enables traceability of the origin of the class.
+    Annotation for the documents referenced in such a way as to make them indispensable for the application of the referencing document. This enables traceability of the origin of the class. There **SHOULD** be at least one reference to the source of the definition as stated in `dcterms:description`.
 
     **MAY** occur multiple times.
 
 * `rdfs:seeAlso`
 
-    Uniform Resource Locator to a resource that clarifies the origin of the term, or provides useful supplemental information.
-
-    **MUST** have the data type of `xsd:anyURI`.
+    Uniform Resource Locator or another type of link to a resource that clarifies the origin of the term, or provides useful supplemental information.
 
     **MAY** occur multiple times.
 
@@ -81,7 +81,7 @@ The following annotations **MAY** be added:
 
     Universal Core ontology annotation for the abbreviation formed from the initial letters of other words and pronounced as a word.
 
-    **MUST** occur only once.
+    **MUST** occur only once per language.
 
 * `uc:synonym`
 
