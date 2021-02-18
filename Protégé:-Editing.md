@@ -1,6 +1,6 @@
 # Adding classes
 Before adding a new class, perform a thorough search of the available classes, to identify if the new class is sufficiently described by an existing one. If one is found, then a synonym of the proposed class name **MAY** be added to the existing class.
-The top-level classes should cover most disciplines, so if there is no class that exactly matches the description, it may be a sub-class of an existing class. For example, if the concept being described is a 'material thing', it will necessarily be a sub-class of Object at some depth.
+The top-level classes should cover most disciplines, so if there is no class that exactly matches the description, it may be a sub-class of an existing class. For example, if the concept being described is a 'material thing', it will necessarily be a sub-class of Material Object at some depth.
 
 If a new class, subclass, or individual is added, it **MUST** have the following annotations:
 
