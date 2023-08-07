@@ -3,7 +3,7 @@ The data in the ontology may be represented visually either in a force-directed 
 # Force-Directed Graph
 This representation, [WebVOWL](http://vowl.visualdataweb.org/webvowl.html), allows for a clear view of the relationships between classes, but does not provide as much detail about each element as the tree view.
 
-1. Navigate to http://www.visualdataweb.de/webvowl/ in the [Chrome](https://www.google.com/chrome/) or [Firefox](https://www.mozilla.org/en-GB/firefox/new/) browser
+1. Navigate to https://service.tib.eu/webvowl/ in the [Chrome](https://www.google.com/chrome/) or [Firefox](https://www.mozilla.org/en-GB/) browser
 2. Hover over "Ontology" in the bottom bar
 
 then
@@ -18,7 +18,7 @@ or
 4. Click "Visualize"
 
 You can also load an ontology directly via the URL. For example, if you would like to load the 2019-07-30 version of the Core ontology, you can navigate directly to
-http://www.visualdataweb.de/webvowl/#iri=https://haddenindustries.com/ontology/universal/core/20190730
+https://service.tib.eu/webvowl/#iri=https://haddenindustries.com/ontology/universal/core/20190730
 
 
 The view will start off filtered as there are many elements. Sliding the "Filter"/"Degree of collapsing" down to 0 will reveal all the classes and relationships.
@@ -27,7 +27,7 @@ There will be a search bar at the bottom, to enable one to easily find classes a
 
 # Tree
 This representation allows for a clear view of the class inheritance between elements, but will not provide much detail about the relationships between them.
-It can be seen in the [Protégé](https://protege.stanford.edu/products.php) editor, described below.
+It can be seen in the [Protégé](https://protege.stanford.edu/software.php) editor, described below.
 
 1. Click File/Open
 2. Find the .owl file
