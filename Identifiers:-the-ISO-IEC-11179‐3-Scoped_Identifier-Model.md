@@ -1,6 +1,4 @@
-# **Identifiers: the ISO IEC 11179‐3 `Scoped_Identifier` Model**
-
-## **1.0 Introduction: The Deceptive Simplicity of Identifiers**
+# **1.0 Introduction: The Deceptive Simplicity of Identifiers**
 
 In any data system, the identifier is the bedrock of identity. It is the primary key, the unique handle, the supposedly immutable string of characters that allows us to distinguish one entity from another. The common practice in application development is to treat this as a solved problem: generate a UUID, create an auto-incrementing integer, or define a `product_code` column, and the task is complete. This approach, however, reveals its profound inadequacy when systems must scale, integrate, and interoperate. In a complex enterprise landscape, the question "What is the ID for this item?" is rarely simple and almost never has a single, universal answer.
 
@@ -12,7 +10,7 @@ The challenges of managing identifiers mirror those of managing names, but with 
 
 To navigate this complexity, a data model must treat identification not as a simple attribute but as a managed, contextual, and governed relationship between an entity and its identifier. The ISO/IEC 11179-3 metamodel provides exactly this. It deconstructs the act of identification into its fundamental components, offering a robust and theoretically sound framework for managing identifiers at enterprise scale. This analysis will explore the model's core construct, the `Scoped_Identifier`, and its relationship with neighbouring concepts like `Namespace` to demonstrate how it provides a superior solution for real-world data identification challenges.
 
-## **2.0 The Core Principle: Separating the 'What' from the 'How'**
+# **2.0 The Core Principle: Separating the 'What' from the 'How'**
 
 Just as the ISO/IEC 11179-3 `Designation` model separates the *concept* from its *name*, the identification model begins with a crucial separation of concerns. It distinguishes the abstract "thing" being identified from the mechanism of its identification. This is achieved through a chain of three distinct classes :
 
@@ -22,7 +20,7 @@ Just as the ISO/IEC 11179-3 `Designation` model separates the *concept* from its
 
 This three-part structure forces a disciplined approach. Instead of a `Product` table with a `product_id` column, the model establishes a relationship: an `Item` (the product concept) *is identified by* an `Identified_Item`, which in turn *has* one or more `Scoped_Identifier`s. This relational structure correctly models reality: an identifier is not an intrinsic property *of* an item but a separate entity that *points to* it within a specific context. This architecture is what enables the model to handle the real-world complexity of multiple, context-dependent identifiers for a single conceptual thing.
 
-## **3.0 The Anatomy of an Identifier: The `Scoped_Identifier` Class**
+# **3.0 The Anatomy of an Identifier: The `Scoped_Identifier` Class**
 
 The `Scoped_Identifier` class is where the actual identifier is modelled. Its design is lean but powerful, focusing on the essential characteristics of an identifier in a governed system.
 
@@ -35,7 +33,7 @@ The key attributes are:
 
 However, the true innovation of the model is not contained within the `Scoped_Identifier` class itself, but in its mandatory relationship with the `Namespace` class. The very name `Scoped_Identifier` signals its core design principle: **an identifier has no meaning outside of its scope**.
 
-## **4.0 The Solution to Ambiguity and Collision: The `Namespace` Class**
+# **4.0 The Solution to Ambiguity and Collision: The `Namespace` Class**
 
 The `Namespace` class is the model's primary mechanism for managing the context and scope of identifiers, thereby preventing collisions and resolving ambiguity. A `Namespace` is a "scoping construct" that groups a set of identifiers for a particular business need. Every `Scoped_Identifier` must be associated with exactly one `Namespace` via the `identifier_scope` association.
 
@@ -49,7 +47,7 @@ Furthermore, the `Namespace` class provides a powerful set of governance attribu
 
 These features transform identification from an uncontrolled, application-level concern into a governed, enterprise-wide capability. The business can now model complex, real-world identification scenarios with precision.
 
-### **Real-World Example: Identifying a Person**
+## **Real-World Example: Identifying a Person**
 
 Consider a single conceptual Item representing a person, Jane Doe. This single `Item` can be linked to multiple `Scoped_Identifier` instances, each within a different `Namespace`, to capture her various official identifiers:
 
@@ -61,7 +59,7 @@ Consider a single conceptual Item representing a person, Jane Doe. This single `
 
 This model correctly and elegantly represents the reality that Jane Doe has multiple, valid identifiers. It avoids the flawed approach of trying to pick one "primary" ID or adding multiple `id_type_1`, `id_type_2` columns to a `Person` table. The model provides the structure to ask precise questions like, "What is the National Insurance Number for the person identified as 'EMP98765' in the ACME HR system?"
 
-## **5.0 Conclusion: A Robust Framework for Enterprise Identity**
+# **5.0 Conclusion: A Robust Framework for Enterprise Identity**
 
 The ISO/IEC 11179-3 model for identification, centred on the `Scoped_Identifier` and `Namespace` classes, provides a robust and sophisticated framework that is far superior to simplistic, attribute-based approaches. Its strength lies in its adherence to sound data modelling principles and its direct acknowledgment of the complexities of managing identity in the real world.
 
