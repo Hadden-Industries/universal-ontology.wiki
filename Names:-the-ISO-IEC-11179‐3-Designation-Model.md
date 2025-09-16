@@ -1,4 +1,4 @@
-# **Names: the ISO/IEC 11179-3 Designation Model**
+# **Names: the ISO/IEC 11179-3 `Designation` Model**
 
 ## **1.0 Introduction: The Foundational Challenge of Representing Names in Data Systems**
 
