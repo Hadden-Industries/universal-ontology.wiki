@@ -1,90 +1,253 @@
-# Adding classes
-Before adding a new class, perform a thorough search of the available classes, to identify if the new class is sufficiently described by an existing one. If one is found, then a synonym of the proposed class name **MAY** be added to the existing class.
-The top-level classes should cover most disciplines, so if there is no class that exactly matches the description, it may be a sub-class of an existing class. For example, if the concept being described is a 'material thing', it will necessarily be a sub-class of Material Object at some depth.
+# Ontology Versioning																																																																						  
 
-If a new class, subclass, or individual is added, it **MUST** have the following annotations:
+When creating or updating an ontology document, the version metadata **MUST** align.
 
-* `dc:creator`
+The tail of the `owl:versionIRI` **MUST** exactly match both the de-hyphenated `owl:versionInfo` text and the de-hyphenated `dcterms:modified` date on the `owl:Ontology` element.
 
-    The person who added the class to the Ontology.
+# Adding entities
 
-    **MUST** be an IRI of the creator's [ORCID](https://orcid.org/).
+Before adding a new entity (`owl:Class`, `owl:NamedIndividual`, `owl:ObjectProperty`, or `owl:DatatypeProperty`), perform a thorough search of the available entities to identify if the new concept is sufficiently described by an existing one. If one is found, then a synonym of the proposed entity name **MAY** be added to the existing entity. The top-level entity should cover most disciplines, so if there is no entity that exactly matches the definition, it may be a subclass of an existing entity. For example, if the concept being described is a 'thing which has physical extension in space and time', it will necessarily be a subclass of [`uc:MaterialObject`](https://haddenindustries.com/ontology/universal/core/MaterialObject) at some depth.
 
-* `dcterms:created`
+If a new entity is added, its URI fragment (local name) **MUST** adhere to the following naming conventions:
 
-    The date and time that the class was added to the Ontology.
+* `owl:Class` and `owl:NamedIndividual` elements **MUST** use [PascalCase](https://en.wiktionary.org/wiki/PascalCase).
 
-    **MUST** have the data type of `xsd:dateTime`, and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time).
+* `owl:ObjectProperty` and `owl:DatatypeProperty` elements **MUST** use [camelCase](https://en.wiktionary.org/wiki/CamelCase) (or lower [snake_case](https://en.wikipedia.org/wiki/Snake_case) if belonging to an ISO ontology namespace).
 
-* `dcterms:description`
+Every new entity **MUST** have the following annotation properties:
 
-    The exact statement of the nature, scope, or meaning of the class.
+* [`dcterms:creator`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/creator/)
 
-    **MUST** have a language attribute (`xml:lang`) to specify the language of the description.
+  >The person who added the entity to the Ontology
 
-* `dcterms:identifier`
+  **MUST** be specified only once.
 
-    The (version 4) [Universally Unique IDentifier (UUID)](https://en.wikipedia.org/wiki/Universally_unique_identifier) of the class as an IRI, that can be used to unambiguously refer to this class, expressed as an [Uniform Resource Name (URN)](https://tools.ietf.org/html/rfc8141) in the [UUID namespace](https://tools.ietf.org/html/rfc4122). At least one UUID **MUST** be present.
+  **MUST** be a URI of the creator's [ORCID](https://orcid.org/).
 
-    Other identifiers may be added, but they **MUST** be unique to that item throughout the Ontology.
+* [`dcterms:created`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/created/)
 
-* `dcterms:title`
+  >The date and time that the entity was added to the Ontology
 
-    The canonical name of the class.
+  **MUST** be specified only once.
+
+  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z').
+
+* [`skos:definition`](https://www.w3.org/2004/02/skos/core#definition)
+
+  >"Representation of a concept by an expression that describes it and differentiates it from related concepts"
+  ><div align="right">Source: <a href="https://www.iso.org/obp/ui/#iso:std:iso-iec:11179:-1:ed-4:v1:en:term:3.2.11">ISO/IEC 11179-1:2023</a></div>
+
+  **MUST** have a language attribute (`xml:lang`) to specify the language of the definition.
+
+  **MAY** be specified multiple times, but **MUST** be unique by language.
+
+* [`dcterms:identifier`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/identifier/)
+
+  **MUST** have at least one [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4), expressed as a [Uniform Resource Name (URN)](https://tools.ietf.org/html/rfc8141) in the [UUID namespace](https://tools.ietf.org/html/rfc4122).
+
+  **MAY** be specified multiple times, but **MUST** be unique throughout the Ontology.
+
+* [`skos:prefLabel`](https://www.w3.org/2004/02/skos/core#prefLabel)
+
+  >The preferred, canonical name of the entity
+
+  **MUST** correspond to the local part of the entity's `rdf:about` URI. To comply with the W3C XML specification for QNames (which cannot start with a digit), if the local part of the URI would conceptually start with a digit, the digit **MUST** be spelled out as a word in the label (e.g., '0' becomes 'Zero').
+
+    _Note: For named individuals and properties, any prefix up to and including the first underscore is ignored during URI correspondence testing if the first character of the identifier is capitalised e.g. `OccupationalClassification_hasOccupationCategory`._
+
+  **MUST** have a language attribute (`xml:lang`) to specify the language of the preferred label. An English (`en` or `en-gb`) label is mandatory.
+
+  **MAY** be specified multiple times, but **MUST** be unique by language.
+
+* [`rdfs:label`](https://www.w3.org/TR/rdf-schema/#ch_label)
+
+  >A human-readable version of the entity's name
+
+  One of the labels **MUST** be an exact match to the `skos:prefLabel` in the same language.
+
+  **MUST** have a language attribute (`xml:lang`) to specify the language of the label.
+
+  **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+
+# Datasets and Distributions
+
+When adding datasets and their corresponding distributions, they are modelled as `owl:NamedIndividual` elements but have strict structural (some of which come from a conformance to [DCAT-AP](https://semiceu.github.io/DCAT-AP/releases/3.0.1/)) and URI requirements:
+
+## Datasets
+
+A dataset **MUST** declare an `@rdf:type` of [`dcat:Dataset`](<http://www.w3.org/ns/dcat#Dataset>).
+
+* **URI Structure:** `https://haddenindustries.com/ontology/dataset/{version4Uuid}` where `version4Uuid` is the [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4) in the lowercase [canonical string format](https://datatracker.ietf.org/doc/html/rfc9562#sampleStringUUID)
+
+* **Required Annotation Properties:**
+
+  * [`dcat:theme`](https://www.w3.org/TR/vocab-dcat-3/#Property:resource_theme)
+
+    >A category of the Dataset
+
+    **MUST** contain a non-empty `rdf:resource`.
+
+  * [`dcterms:title`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/title/)
+
+    >A name given to the Dataset
 
     **MUST** have a language attribute (`xml:lang`) to specify the language of the title.
 
-* `rdfs:label`
+    **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
 
-    The class name in [UpperCamelCase](https://en.wiktionary.org/wiki/UpperCamelCase).
+  * [`rdfs:label`](https://www.w3.org/TR/rdf-schema/#ch_label)
 
-    **MUST** be the same as the `dcterms:title` in the same language, with non-alphanumeric characters removed.
+    >A human-readable version of the Dataset's name
 
     **MUST** have a language attribute (`xml:lang`) to specify the language of the label.
 
-***
+    **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
 
-# Modifying classes
-When changing any information about an existing class, the following annotations **MUST** be added:
+  * [`dcterms:description`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/description/)
 
-* `dcterms:modified`
+    >A free-text account of the Dataset
 
-    The date and time that the class was changed in the Ontology.
+    This property can be repeated for parallel language versions of the description.
 
-    **MUST** have the data type of `xsd:dateTime`, and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time).
+    **MUST** have a language attribute (`xml:lang`) to specify the language of the description.
 
-The following annotations **MAY** be added:
+    **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
 
-* `dc:contributor`
+* **Optional Annotation Properties:**
 
-    _If_ the person who changed this class in the Ontology is different to the one referenced in `dc:creator`.
+  * [`dcat:distribution`](https://www.w3.org/TR/vocab-dcat-3/#Property:dataset_distribution)
 
-    **MUST** be an IRI of the modifier's [ORCID](https://orcid.org/).
+      >An available Distribution for the Dataset
 
-***
+      **MUST** contain a non-empty `rdf:resource` referencing a `owl:NamedIndividual` with `@rdf:type` of [`dcat:Distribution`](<http://www.w3.org/ns/dcat#Distribution>).
 
-# Optional Annotations
+      **MAY** be specified multiple times.
 
-* `dcterms:references`
+  * [`dcat:landingPage`](https://www.w3.org/TR/vocab-dcat-3/#Property:resource_landing_page)
 
-    Annotation for the documents referenced in such a way as to make them indispensable for the application of the referencing document. This enables traceability of the origin of the class. There **SHOULD** be at least one reference to the source of the definition as stated in `dcterms:description`.
+      >A web page that provides access to the Dataset, its Distributions and/or additional information
 
-    **MAY** occur multiple times.
+      It is intended to point to a landing page at the original data provider, not to a page on a site of a third party, such as an aggregator.
 
-* `rdfs:seeAlso`
+      **MAY** be specified multiple times.
 
-    Uniform Resource Locator or another type of link to a resource that clarifies the origin of the term, or provides useful supplemental information.
+  * [`dcterms:accessRights`](https://www.w3.org/TR/vocab-dcat-3/#Property:resource_access_rights)
 
-    **MAY** occur multiple times.
+      >Information that indicates whether the Dataset is publicly accessible, has access restrictions or is not public
+
+      **MUST** be specified only once.
+
+## Distributions
+
+A distribution **MUST** declare an `@rdf:type` of [`dcat:Distribution`](<http://www.w3.org/ns/dcat#Distribution>).
+
+* **URI Structure:** `https://haddenindustries.com/ontology/distribution/{Version 4 UUID}` where `version4Uuid` is the [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4) in the lowercase [canonical string format](https://datatracker.ietf.org/doc/html/rfc9562#sampleStringUUID)
+
+* **Required Annotation Properties:**
+
+  * [`dcat:accessURL`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_access_url)
+
+    >A URL that gives access to a Distribution of the Dataset
+
+    The resource at the access URL may contain information about how to get the Dataset.
+
+    **MUST** contain a non-empty `rdf:resource`.
+
+    **MAY** be specified multiple times.
+
+  * [`rdfs:label`](https://www.w3.org/TR/rdf-schema/#ch_label)
+
+    >A human-readable version of the Distribution's name
+
+    **MUST** have a language attribute (`xml:lang`) to specify the language of the label.
+
+    **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+
+* **Optional Annotation Properties:**
+
+  * [`dcat:downloadUrl`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_download_url)
+
+      >A URL that is a direct link to a downloadable file in a given format
+
+      **MAY** be specified multiple times.
+
+  * [`dcterms:format`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_format)
+
+      >The file format of the Distribution
+
+      **MUST** be specified only once.
+
+      **SHOULD** be a URI from the [Publications Office of the European Union's](https://op.europa.eu/web/eu-vocabularies/concept/-/resource?uri=http://publications.europa.eu/resource/authority/corporate-body/PUBL) [File type Controlled Vocabulary](https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/file-type#) e.g. `http://publications.europa.eu/resource/authority/file-type/GIF`.
+
+  * [`dcterms:language`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/language/)
+
+      >A language used in the Distribution
+
+      This property can be repeated if the metadata is provided in multiple languages.
+
+      **MUST** be a URI from the [Library of Congress Linked Data Service's](https://id.loc.gov/) [ISO639-1 Languages](https://id.loc.gov/vocabulary/iso639-1) vocabulary e.g. `http://id.loc.gov/vocabulary/iso639-1/en`.
+
+  * [`dcterms:license`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_license)
+
+      >A licence under which the Distribution is made available
+
+      **MUST** be specified only once.
+
+  * [`dcterms:rights`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_rights)
+
+      >A statement that specifies rights associated with the Distribution
+
+      **MAY** be specified multiple times.
+
+# Modifying entities
+
+When changing any information about an existing entity, the following annotation properties **MUST** be added:
+
+* [`dcterms:modified`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/modified/)
+
+  >The date and time that the entity was changed in the Ontology
+
+  **MUST** be specified only once.
+
+  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime) (or [`xsd:date`](https://www.w3.org/TR/xmlschema11-2/#date)), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z' if it is a dateTime).
+
+The following annotation properties **MAY** be added:
+
+* [`dcterms:contributor`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/contributor/)
+
+  *If* the person who changed this entity in the Ontology is different to the one referenced in `dcterms:creator`.
+
+  **MUST** be a URI of the contributor's [ORCID](https://orcid.org/).
+
+# Optional Annotation Properties
+
+* [`dcterms:source`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/source/)
+
+  >The related resource from which the described resource is derived, that enables traceability of the origin of the entity
+
+  **MAY** be specified multiple times.
+
+  **SHOULD** be be specified at least once if the definition is derived externally.
+
+* [`rdfs:seeAlso`](https://www.w3.org/TR/rdf-schema/#ch_seealso)
+
+  >Uniform Resource Locator or another type of link to a resource that clarifies the origin of the term, or provides useful supplemental information
+
+  **MAY** be specified multiple times.
 
 * `uc:acronym`
 
-    Universal Core ontology annotation for the abbreviation formed from the initial letters of other words and pronounced as a word.
+  >"Abbreviation made up of the initial letters of the components of the full form of the designation or from syllables of the full form and pronounced syllabically"
+  ><div align="right">Source: <a href="https://www.iso.org/obp/ui#iso:std:iso-iec:15944:-7:ed-1:v1:en:term:3.2">ISO/IEC 15944-7:2009</a></div>
 
-    **MUST** occur only once per language.
+  **MUST** have a language attribute (`xml:lang`) to specify the language of the acronym.
 
-* `uc:synonym`
+  **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
 
-    Universal Core ontology annotation for the word or phrase that means exactly or nearly the same as another word or phrase in the same language.
+## Within owl:Axiom
 
-    **MAY** occur multiple times.
+* [`schema:position`](https://schema.org/position)
+
+  >Specifies the position of an item in a series or sequence of items
+
+  **MUST** have the data type of [`xsd:integer`](https://www.w3.org/TR/xmlschema11-2/#integer).
