@@ -22,7 +22,7 @@ Every new entity **MUST** have the following annotation properties:
 
   **MUST** be specified only once.
 
-  **MUST** be a URI of the creator's [ORCID](https://orcid.org/).
+  **MUST** be a URI of the creator's [ORCID](https://orcid.org/). e.g. `https://orcid.org/0000-0001-8017-8797`
 
 * [`dcterms:created`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/created/)
 
@@ -30,7 +30,7 @@ Every new entity **MUST** have the following annotation properties:
 
   **MUST** be specified only once.
 
-  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z').
+  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z'). e.g. `2026-04-11T12:58:18Z`
 
 * [`skos:definition`](https://www.w3.org/2004/02/skos/core#definition)
 
@@ -43,7 +43,7 @@ Every new entity **MUST** have the following annotation properties:
 
 * [`dcterms:identifier`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/identifier/)
 
-  **MUST** have at least one [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4), expressed as a [Uniform Resource Name (URN)](https://tools.ietf.org/html/rfc8141) in the [UUID namespace](https://tools.ietf.org/html/rfc4122).
+  **MUST** have at least one [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4), expressed as a [Uniform Resource Name (URN)](https://tools.ietf.org/html/rfc8141) in the [UUID namespace](https://tools.ietf.org/html/rfc4122). e.g. `urn:uuid:700de2be-ede3-4ec6-b031-6248e70881a1`
 
   **MAY** be specified multiple times, but **MUST** be unique throughout the Ontology.
 
@@ -85,7 +85,7 @@ A dataset **MUST** declare an `@rdf:type` of [`dcat:Dataset`](<http://www.w3.org
 
     >A category of the Dataset
 
-    **MUST** contain a non-empty `rdf:resource`.
+    **MUST** contain a non-empty `rdf:resource`. e.g. `https://haddenindustries.com/ontology/universal/reference-data/Currency`
 
   * [`dcterms:title`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/title/)
 
@@ -137,6 +137,8 @@ A dataset **MUST** declare an `@rdf:type` of [`dcat:Dataset`](<http://www.w3.org
 
       **MUST** be specified only once.
 
+      **SHOULD** contain a non-empty `rdf:resource`. e.g `http://publications.europa.eu/resource/authority/access-right/PUBLIC`
+
 ## Distributions
 
 A distribution **MUST** declare an `@rdf:type` of [`dcat:Distribution`](<http://www.w3.org/ns/dcat#Distribution>).
@@ -151,9 +153,9 @@ A distribution **MUST** declare an `@rdf:type` of [`dcat:Distribution`](<http://
 
     The resource at the access URL may contain information about how to get the Dataset.
 
-    **MUST** contain a non-empty `rdf:resource`.
+    **MUST** contain a non-empty `rdf:resource`. e.g. `https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html`
 
-    **MAY** be specified multiple times.
+    **MAY** be specified multiple times.  
 
   * [`rdfs:label`](https://www.w3.org/TR/rdf-schema/#ch_label)
 
@@ -169,7 +171,17 @@ A distribution **MUST** declare an `@rdf:type` of [`dcat:Distribution`](<http://
 
       >A URL that is a direct link to a downloadable file in a given format
 
-      **MAY** be specified multiple times.
+      **MUST** contain a non-empty `rdf:resource`. e.g. `https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-three.xml`
+
+      **MAY** be specified multiple times.      
+
+  * [`dcat:mediaType`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_media_type)
+
+      >The media type of the Distribution as defined in the official register of media types managed by IANA
+
+      **MUST** be specified only once.
+
+      **MUST** be a URI from the [Internet Assigned Numbers Authority (IANA)](https://www.iana.org/) [Media Types register](https://www.iana.org/assignments/media-types/media-types.xhtml) e.g. `https://www.iana.org/assignments/media-types/image/gif`.
 
   * [`dcterms:format`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_format)
 
@@ -193,11 +205,15 @@ A distribution **MUST** declare an `@rdf:type` of [`dcat:Distribution`](<http://
 
       **MUST** be specified only once.
 
+      **MUST** contain a non-empty `rdf:resource`. e.g. `https://spdx.org/licenses/OGL-UK-3.0`      
+
   * [`dcterms:rights`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_rights)
 
       >A statement that specifies rights associated with the Distribution
 
       **MAY** be specified multiple times.
+
+      **SHOULD** contain a non-empty `rdf:resource`. e.g. `https://www.six-group.com/en/services/legal/terms-and-conditions/terms-of-use.html`
 
 # Modifying entities
 
@@ -209,7 +225,7 @@ When changing any information about an existing entity, the following annotation
 
   **MUST** be specified only once.
 
-  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime) (or [`xsd:date`](https://www.w3.org/TR/xmlschema11-2/#date)), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z' if it is a dateTime).
+  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime) (or [`xsd:date`](https://www.w3.org/TR/xmlschema11-2/#date)), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z' if it is a dateTime). e.g. `2026-06-25T09:03:00Z`
 
 The following annotation properties **MAY** be added:
 
@@ -217,7 +233,7 @@ The following annotation properties **MAY** be added:
 
   *If* the person who changed this entity in the Ontology is different to the one referenced in `dcterms:creator`.
 
-  **MUST** be a URI of the contributor's [ORCID](https://orcid.org/).
+  **MUST** be a URI of the contributor's [ORCID](https://orcid.org/). e.g. `https://orcid.org/0000-0002-8538-9195`
 
 # Optional Annotation Properties
 
@@ -227,7 +243,7 @@ The following annotation properties **MAY** be added:
 
   **MAY** be specified multiple times.
 
-  **SHOULD** be be specified at least once if the definition is derived externally.
+  **SHOULD** be be specified at least once if the definition is derived externally. e.g. `urn:iso:std:iso:31073:ed-1:v1:term:3.3.11`
 
 * [`rdfs:seeAlso`](https://www.w3.org/TR/rdf-schema/#ch_seealso)
 
