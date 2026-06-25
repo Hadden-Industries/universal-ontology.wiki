@@ -111,7 +111,7 @@ A dataset **MUST** declare an `@rdf:type` of [`dcat:Dataset`](<http://www.w3.org
 
     **MUST** have a language attribute (`xml:lang`) to specify the language of the description.
 
-    **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+    **MAY** be specified multiple times, but **MUST** be unique by language.
 
 * **Optional Annotation Properties:**
 
