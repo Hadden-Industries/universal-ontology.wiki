@@ -1,6 +1,4 @@
-# File Format and Technologies
-
-The Universal Ontology is designed to be **open-source by default**, built upon standard semantic web technologies. This open nature eliminates the vendor lock-in that is typically seen in other Knowledge Representation implementations.
+The [Universal Ontology](https://github.com/Hadden-Industries/universal-ontology) is designed to be **open-source by default**, built upon [semantic web standards](https://www.w3.org/2001/sw/wiki/Main_Page). This open nature eliminates the vendor lock-in that is typically seen in other Knowledge Representation implementations.
 
 ## The Semantic Web Stack
 

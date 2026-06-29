@@ -1,5 +1,3 @@
-# Ontology Structure
-
 The [Universal Ontology](https://github.com/Hadden-Industries/universal-ontology) is composed of a modular hierarchy of interconnected ontologies. 
 
 > [!NOTE]
