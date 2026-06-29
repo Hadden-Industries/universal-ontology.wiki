@@ -6,7 +6,7 @@ The Universal Ontology is designed to be **open-source by default**, built upon 
 
 <p align="center">
   <a href="https://www.semanticscholar.org/paper/The-Web-Ontology-Language-(OWL)-and-Its-Cardoso-Pinto/7b8a00206e42062ed7450fa5cd8f93c0ed0a641a/figure/0">
-    <img src="images/semantic-web-stack.png" width="450" alt="Semantic Web layered architecture (Berners-Lee et al., 2001)">
+    <img src="images/semantic-web-layered-architecture.png" width="450" alt="Semantic Web layered architecture (Berners-Lee et al., 2001)">
   </a>
   <br>
   <em>Semantic Web layered architecture (Berners-Lee et al., 2001)</em>
