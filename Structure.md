@@ -16,7 +16,7 @@ graph TD
     classDef iso fill:#f0f5e5,stroke:#5a8a29,stroke-width:2px,color:#333;
 
     DCMI["DCMI Metadata Terms"]:::external
-    SKOS["SKOS Ontology"]:::external
+    SKOS["W3C SKOS Ontology"]:::external
     W3C["W3C Time Ontology"]:::external
     
     ISO["ISO/IEC 11179-3 Ontology"]:::iso
