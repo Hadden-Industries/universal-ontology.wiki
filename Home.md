@@ -8,7 +8,7 @@ If you are new to the project, we recommend exploring the documentation in the f
 
 1. **[File Format](File-Format)**: Learn about the open-source semantic web stack that powers the ontology and our guidelines around OWL syntax.
 2. **[Structure](Structure)**: Understand the high-level architecture, how the ontology is modularised (Core vs. Extended), and its external dependencies (like DCMI and SKOS).
-3. **[Visualisation and Representations](Visualisation-and-Representations)**: Discover how to view the ontology graphically via WebVOWL or export the data into CSV and HTML formats.
+3. **[Visualisation and Representations](Visualisation-and-Representations)**: Discover how to view the ontology graphically via WebVOWL, in tree form in Protégé, or export the data into HTML, CSV, JSON, or UML XMI formats.
 
 ## 🛠️ Contributing
 

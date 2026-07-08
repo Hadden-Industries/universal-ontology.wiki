@@ -1,6 +1,6 @@
-The data in the ontology may be represented in various visual or structured formats, including force-directed graph layouts, tree structures, HTML tables, and CSV exports.
+The data in the ontology may be represented in various visual or structured formats, including force-directed graph layouts, tree structures, HTML tables, CSV files, JSON documents, and UML XMI files.
 
-## HTML Table and CSV Export
+## Structured Web Representations and Exports
 
 > [!TIP]
 > The easiest way to view or export the ontology data is through our provided web endpoints.
@@ -9,8 +9,12 @@ Users can access structured representations of the vocabulary directly via their
 
 - **HTML Table**: Navigate to `/vocabulary.html` to view the vocabulary in a user-friendly HTML table format. This provides a clean, tabular layout suitable for reading and quick reference.
   - *Example*: [https://haddenindustries.com/ontology/universal/reference-data/20260625/vocabulary.html](https://haddenindustries.com/ontology/universal/reference-data/20260625/vocabulary.html)
-- **CSV Export**: Navigate to `/vocabulary.csv` to download a CSV (Comma-Separated Values) representation of the vocabulary. This format is ideal for importing into spreadsheet applications like Microsoft Excel or Google Sheets, or for further data processing.
+- **CSV Export**: Navigate to `/vocabulary.csv` to download a representation of the vocabulary in a CSV (Comma-Separated Values) format, suitable for importing into spreadsheet applications like Microsoft Excel or Google Sheets, or for further data processing.
   - *Example*: [https://haddenindustries.com/ontology/universal/core/latest/vocabulary.csv](https://haddenindustries.com/ontology/universal/core/latest/vocabulary.csv)
+- **JSON Export**: Navigate to `/vocabulary.json` to download a representation of the vocabulary in a structured [JSON-LD](https://json-ld.org/) format, suitable for programmatic consumption, custom web applications, or lightweight data integration.
+  - *Example*: [https://haddenindustries.com/ontology/universal/extended/latest-unstable/vocabulary.json](https://haddenindustries.com/ontology/universal/extended/latest-unstable/vocabulary.json)
+- **UML XMI Export**: Navigate to `/vocabulary.xmi`to download a representation of the vocabulary in a structured [UML XMI (XML Metadata Interchange)](https://www.omg.org/spec/XMI/2.1/PDF) format, suitable for importing the ontology's entities and structure into UML modeling tools or enterprise architecture suites.
+  - *Example*: [https://haddenindustries.com/ontology/universal/core/20260625/vocabulary.xmi](https://haddenindustries.com/ontology/universal/core/20260625/vocabulary.xmi)
 
 ## Force-Directed Graph
 
