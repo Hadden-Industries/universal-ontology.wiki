@@ -1,307 +1,494 @@
-> [!IMPORTANT]
-> This policy outlines the strict metadata, naming, and structural requirements for contributing to the Universal Ontology. All contributions must adhere to the instructions below to maintain consistency and standards compliance.
+# Universal Ontology Editing Policy
 
-## Table of Contents
-- [Ontology Versioning](#ontology-versioning)
-- [Adding Entities](#adding-entities)
-  - [Naming Conventions](#naming-conventions)
-  - [Required Properties](#required-properties)
-  - [Optional Annotation Properties](#optional-annotation-properties)
-- [Modifying Entities](#modifying-entities)
-- [Datasets and Distributions](#datasets-and-distributions)
-  - [Datasets](#datasets)
-  - [Distributions](#distributions)
-- [Within owl:Axiom](#within-owlaxiom)
+Structural editing requirements for every owned entity, ontology header and axiom in each latest active ontology version and in every replacement candidate. Human conceptual review remains separate and is documented here as explicit human clauses.
 
----
+Generated from the canonical policy graph (policy identity `sha256:250753977dc6cb2711e0fcc7fd1d1c63a44e6b0ea831488affaaf2fac6f10ecb`). Do not edit this page by hand; change the policy sources under [`policy/`](https://github.com/Hadden-Industries/universal-ontology/tree/main/policy) in the repository and regenerate. The enforced policy is the one in the repository; when this page and the repository differ, the repository governs.
 
-## Ontology Versioning
+## Ontology header
 
-When creating or updating an ontology document, the version metadata **MUST** align.
+Version identity of each authored module document.
 
-> [!WARNING]
-> The tail of the `owl:versionIRI` **MUST** exactly match both the de-hyphenated `owl:versionInfo` text and the de-hyphenated `dcterms:modified` date on the `owl:Ontology` element.
+### EP-ONT-VERSION — Version identity (MUST)
 
----
+Each authored module document has one `owl:Ontology` header with exactly one IRI-valued `owl:versionIRI` and exactly one `owl:versionInfo`. The version info is a valid calendar date written `YYYY-MM-DD`; the final path segment of the version IRI (an existing trailing slash is allowed) is that date written `YYYYMMDD`. An optional `dcterms:modified` on the header has at most one value, an `xsd:date` written `YYYY-MM-DD` or `YYYY-MM-DDZ`, whose calendar date equals the version info; a numeric offset or an `xsd:dateTime` fails. Imported headers belong to other modules and never cause a false multiple-header result.
 
-## Adding Entities
+**Applies to:** the owl:Ontology header of each authored module document
 
-Before adding a new entity (`owl:Class`, `owl:NamedIndividual`, `owl:ObjectProperty`, or `owl:DatatypeProperty`), perform a thorough search of the available entities to identify if the new concept is sufficiently described by an existing one. If one is found, then a synonym of the proposed entity name **MAY** be added to the existing entity. The top-level entity should cover most disciplines, so if there is no entity that exactly matches the definition, it may be a subclass of an existing entity. For example, if the concept being described is a 'thing which has physical extension in space and time', it will necessarily be a subclass of [`uc:MaterialObject`](https://haddenindustries.com/ontology/universal/core/MaterialObject) at some depth.
+**Executable constraints:**
 
-### Naming Conventions
+- `owl:versionInfo`: exactly one value
+- `owl:versionInfo`: datatype `xsd:string`
+- `owl:versionInfo`: matches the pattern `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`
+- `owl:versionIRI`: exactly one value
+- `owl:versionIRI`: node kind `sh:IRI`
+- `dcterms:modified`: at most one value
+- `dcterms:modified`: datatype `xsd:date`
+- `dcterms:modified`: matches the pattern `^[0-9]{4}-[0-9]{2}-[0-9]{2}Z?$`
+- the entity: The owl:versionIRI ends in the owl:versionInfo date written YYYYMMDD. (SPARQL-based check; see the policy source)
+- the entity: The header dcterms:modified date equals the owl:versionInfo date. (SPARQL-based check; see the policy source)
+- the entity: The owl:versionInfo is a real calendar date. (SPARQL-based check; see the policy source)
 
-If a new entity is added, its URI fragment (local name) **MUST** adhere to the following naming conventions:
+**Source:** Editing Policy Wiki W01 (lines 18-23); DEC-001; DEC-025; DEC-027
 
-* `owl:Class` and `owl:NamedIndividual` elements **MUST** use [PascalCase](https://en.wiktionary.org/wiki/PascalCase).
+## Entity metadata
 
-* `owl:ObjectProperty` and `owl:DatatypeProperty` elements **MUST** use [camelCase](https://en.wiktionary.org/wiki/CamelCase) (or lower [snake_case](https://en.wikipedia.org/wiki/Snake_case) if belonging to an ISO ontology namespace).
+Metadata every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty must carry.
 
-### Required Properties
+### EP-ENTITY-UUID — UUID identifier (MUST)
 
-Every new entity **MUST** have the following annotation properties:
+Every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty has at least one `dcterms:identifier` that is a version-4 UUID URN, for example `urn:uuid:905770f1-45ca-4738-8eb6-a2e84935c74c`. The version nibble must be `4` and the variant nibble `8`, `9`, `a` or `b`; a version-1 UUID or a wrong variant does not qualify even if a lenient parser would accept it. Additional identifiers of other kinds are allowed alongside the qualifying UUID.
 
-* [`dcterms:created`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/created/)
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  >The date and time that the entity was added to the Ontology
+**Source:** Editing Policy Wiki W07 (lines 59-61); DEC-005; DEC-015
 
-  **MUST** be specified only once.
+### EP-IDENTIFIER-UNIQUE — Identifier uniqueness (MUST)
 
-  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z'). e.g. `2026-04-11T12:58:18Z`
+Two distinct owned entities in the validated module set never share an IRI-valued `dcterms:identifier`. IRI identifiers are compared as RDF terms; UUID URNs are compared without regard to hexadecimal letter case, so `urn:uuid:...AB...` and `urn:uuid:...ab...` are the same identifier. Literal identifiers (enumeration codes such as weekday numbers or currency codes, which are meaningful only within their own scheme) are outside this rule, as they were for the legacy validator. Repeated assertions of one identifier on the same entity are not a second holder, and superseded versions are never combined with the current set. Both holders of an exactly repeated identifier are reported; for a case-variant UUID the holder whose spelling contains uppercase letters is reported.
 
-* [`dcterms:creator`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/creator/)
+**Applies to:** owned entities whose identifier another owned entity also holds
 
-  >The person who added the entity to the Ontology
+**Executable constraints:**
 
-  **MUST** be specified only once.
+- the entity: Another owned entity holds the same identifier. (SPARQL-based check; see the policy source)
 
-  **MUST** be a URI of the creator's [ORCID](https://orcid.org/). e.g. `https://orcid.org/0000-0001-8017-8797`
+**Source:** Editing Policy Wiki W08 (line 63); DEC-015 as amended by Max on 2026-09-12 (literal identifiers exempt)
 
-* [`dcterms:identifier`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/identifier/)
+### EP-ENTITY-CREATOR — Creator (MUST)
 
-  **MUST** have at least one [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4), expressed as a [Uniform Resource Name (URN)](https://tools.ietf.org/html/rfc8141) in the [UUID namespace](https://tools.ietf.org/html/rfc4122). e.g. `urn:uuid:700de2be-ede3-4ec6-b031-6248e70881a1`
+Every owned entity has exactly one `dcterms:creator`, an IRI in the canonical ORCID form `https://orcid.org/0000-0000-0000-000X` (four groups of four characters, digits throughout except that the final character may be an uppercase `X`; no query, fragment or trailing slash). This is an offline format check only: a well-formed ORCID with an incorrect checksum passes, and neither registration nor the person's identity is verified.
 
-  **MAY** be specified multiple times, but **MUST** be unique throughout the Ontology.
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-* [`rdfs:label`](https://www.w3.org/TR/rdf-schema/#ch_label)
+**Executable constraints:**
 
-  >A human-readable version of the entity's name
+- `dcterms:creator`: exactly one value
+- `dcterms:creator`: node kind `sh:IRI`
+- `dcterms:creator`: matches the pattern `^https://orcid\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$`
 
-  One of the labels **MUST** be an exact match to the `skos:prefLabel` in the same language.
+**Source:** Editing Policy Wiki W06 (lines 51-57); DEC-022; DEC-026
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the label.
+### EP-ENTITY-CREATED — Creation timestamp (MUST)
 
-  **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+Every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty has exactly one `dcterms:created` value. The value is an `xsd:dateTime` with a real calendar date and time, written in UTC with the lexical `Z` designator (for example `2026-01-02T03:04:05Z`). A missing value, two different values, a plain string, an impossible date such as 30 February, a numeric offset such as `+00:00`, or a date without a time all fail.
 
-* [`skos:definition`](https://www.w3.org/2004/02/skos/core#definition)
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  >"Representation of a concept by an expression that describes it and differentiates it from related concepts"
-  ><div align="right">Source: <a href="https://www.iso.org/obp/ui/#iso:std:iso-iec:11179:-1:ed-4:v1:en:term:3.2.11">ISO/IEC 11179-1:2023</a></div>
+**Executable constraints:**
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the definition.
+- `dcterms:created`: exactly one value
+- `dcterms:created`: datatype `xsd:dateTime`
+- `dcterms:created`: matches the pattern `^-?[0-9]{4,}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z$`
 
-  **MAY** be specified multiple times, but **MUST** be unique by language.
+**Source:** Editing Policy Wiki W05 (lines 41-49); DEC-022
 
-* [`skos:prefLabel`](https://www.w3.org/2004/02/skos/core#prefLabel)
+### EP-MODIFIED — Modification timestamp (MUST)
 
-  >The preferred, canonical name of the entity
+An owned entity carries at most one `dcterms:modified` value. When present it is either an `xsd:date` written `YYYY-MM-DD` or an `xsd:dateTime` with a real calendar date and time written in UTC with the lexical `Z` designator. An existing entity whose content changed relative to the comparison snapshot must carry a valid `dcterms:modified`; a valid value that did not change is accepted in ordinary editing, and a newly added entity needs no value. When a run has no comparison snapshot the change obligation is reported as unevaluated rather than invented.
 
-  **MUST** correspond to the local part of the entity's `rdf:about` URI. To comply with the W3C XML specification for QNames (which cannot start with a digit), if the local part of the URI would conceptually start with a digit, the digit **MUST** be spelled out as a word in the label (e.g., '0' becomes 'Zero').
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-    _Note: For named individuals and properties, any prefix up to and including the first underscore is ignored during URI correspondence testing if the first character of the identifier is capitalised e.g. `OccupationalClassification_hasOccupationCategory`._
+**Executable constraints:**
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the preferred label. An English (`en` or `en-gb`) label is mandatory.
+- `dcterms:modified`: at most one value
+- the entity: An existing entity whose content changed carries a dcterms:modified value. (SPARQL-based check; see the policy source)
 
-  **MAY** be specified multiple times, but **MUST** be unique by language.
+**Source:** Editing Policy Wiki W17 (lines 129-139); DEC-016; DEC-017; DEC-022
 
-### Optional Annotation Properties
+### EP-CONTRIBUTOR — Contributors (MUST)
 
-* [`dcterms:references`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/references/)
+`dcterms:contributor` is optional and may repeat. Every supplied value is an IRI in the canonical ORCID form, checked offline exactly as for the creator. When a person other than the creator changes an entity, they add themselves as a contributor; that instruction is a human obligation and contributors are never inferred from Git identity.
 
-  >A related resource that is referenced, cited, or otherwise pointed to by the described resource
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  **MAY** be specified multiple times.
+**Executable constraints:**
 
-* [`dcterms:source`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/source/)
+- `dcterms:contributor`: node kind `sh:IRI`
+- `dcterms:contributor`: matches the pattern `^https://orcid\.org/[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$`
 
-  >The related resource from which the described resource is derived, that enables traceability of the origin of the entity
+**Source:** Editing Policy Wiki W18 (lines 141-147); DEC-026
 
-  **MAY** be specified multiple times.
+## Naming
 
-  **SHOULD** be be specified at least once if the definition is derived externally. e.g. `urn:iso:std:iso:31073:ed-1:v1:term:3.3.11`
+Local-name grammar of owned entities.
 
-* [`rdfs:seeAlso`](https://www.w3.org/TR/rdf-schema/#ch_seealso)
+### EP-CLASS-NAME — Class local names are PascalCase (MUST)
 
-  >Uniform Resource Locator or another type of link to a resource that clarifies the origin of the term, or provides useful supplemental information
+The local name of every owned Class (the part after the last `/` or `#`) is ASCII PascalCase: an uppercase letter followed by letters and digits only, for example `RiskEvent`. `risk_event`, `riskEvent` and names with underscores fail. Foreign class declarations present in a module document are not owned and are not checked.
 
-  **MAY** be specified multiple times.
+**Applies to:** every owned Class
 
-* `uc:acronym`
+**Executable constraints:**
 
-  >"Abbreviation made up of the initial letters of the components of the full form of the designation or from syllables of the full form and pronounced syllabically"
-  ><div align="right">Source: <a href="https://www.iso.org/obp/ui#iso:std:iso-iec:15944:-7:ed-1:v1:en:term:3.2">ISO/IEC 15944-7:2009</a></div>
+- the entity: The Class local name is ASCII PascalCase. (SPARQL-based check; see the policy source)
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the acronym.
+**Source:** Editing Policy Wiki W03 (lines 33-35); DEC-013
 
-  **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+### EP-INDIVIDUAL-NAME — NamedIndividual local names are PascalCase with an optional class prefix (MUST)
 
----
+The local name of every owned NamedIndividual is ASCII PascalCase, optionally preceded by the PascalCase local name of one of the individual's explicitly asserted classes and an underscore: `Red` and `Colour_Red` are both valid for an individual typed `Colour`. A prefix that is not an asserted class, an empty suffix, or stripping an arbitrary first underscore fails; an inferred superclass never supplies the prefix. DCAT dataset and distribution individuals follow their own profile and are not targeted.
 
-## Modifying Entities
+**Applies to:** every owned NamedIndividual outside the DCAT dataset/ and distribution/ namespaces
 
-When changing any information about an existing entity, the following annotation properties **MUST** be added:
+**Executable constraints:**
 
-* [`dcterms:modified`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/modified/)
+- the entity: The NamedIndividual local name is PascalCase, or AssertedClass\_PascalCase. (SPARQL-based check; see the policy source)
 
-  >The date and time that the entity was changed in the Ontology
+**Source:** Editing Policy Wiki W03 (lines 33-35); DEC-003; DEC-013
 
-  **MUST** be specified only once.
+### EP-PROPERTY-NAME — Property local names are camelCase (MUST)
 
-  **MUST** have the data type of [`xsd:dateTime`](https://www.w3.org/TR/xmlschema11-2/#dateTime) (or [`xsd:date`](https://www.w3.org/TR/xmlschema11-2/#date)), and be in [UTC](https://en.wikipedia.org/wiki/Coordinated_Universal_Time) (ending with 'Z' if it is a dateTime). e.g. `2026-06-25T09:03:00Z`
+In every module that does not follow ISO naming, the local name of an owned ObjectProperty or DatatypeProperty is ASCII camelCase (a lowercase letter followed by letters and digits), optionally preceded by a PascalCase prefix and an underscore: `hasPart` and `Thing_hasPart` pass; `thing_hasPart`, `HasPart` and `has_part` fail. Modules flagged as ISO naming are assessed by the separate ISO recommendation instead.
 
-The following annotation properties **MAY** be added:
+**Applies to:** every owned ObjectProperty and DatatypeProperty
 
-* [`dcterms:contributor`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/contributor/)
+**Executable constraints:**
 
-  *If* the person who changed this entity in the Ontology is different to the one referenced in `dcterms:creator`.
+- the entity: The property local name is camelCase, optionally with a PascalCase\_ prefix. (SPARQL-based check; see the policy source)
 
-  **MUST** be a URI of the contributor's [ORCID](https://orcid.org/). e.g. `https://orcid.org/0000-0002-8538-9195`
+**Source:** Editing Policy Wiki W04 (line 37); DEC-002; DEC-013
 
----
+### EP-PROPERTY-NAME-ISO — ISO property local names should be lower snake\_case (SHOULD)
 
-## Datasets and Distributions
+In modules flagged as ISO naming, the whole local name of an owned property should be lower snake_case as written in the standard, for example `registration_status`. Any other spelling, including a capitalised prefix, is reported as a warning and never blocks.
 
-When adding datasets and their corresponding distributions, they are modelled as `owl:NamedIndividual` elements but have strict structural (some of which come from a conformance to [DCAT-AP](https://semiceu.github.io/DCAT-AP/releases/3.0.1/)) and URI requirements:
+**Applies to:** every owned ObjectProperty and DatatypeProperty
 
-### Datasets
+**Executable constraints:**
 
-A dataset **MUST** declare an `@rdf:type` of [`dcat:Dataset`](<http://www.w3.org/ns/dcat#Dataset>).
+- the entity: The ISO property local name should be lower snake\_case. (SPARQL-based check; see the policy source) — recommendation (SHOULD), reported as a warning
 
-> [!NOTE]
-> **URI Structure:** `https://haddenindustries.com/ontology/dataset/{version4Uuid}` where `version4Uuid` is the [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4) in the lowercase [canonical string format](https://datatracker.ietf.org/doc/html/rfc9562#sampleStringUUID)
+**Source:** Editing Policy Wiki W04 (line 37); DEC-002; DEC-013
 
-**Required Annotation Properties:**
+## Labels, definitions and descriptive text
 
-* [`dcat:theme`](https://www.w3.org/TR/vocab-dcat-3/#Property:resource_theme)
+Language-tagged designations and descriptions of owned entities.
 
-  >A category of the Dataset
+### EP-LABEL — Labels (MUST)
 
-  **MUST** contain a non-empty `rdf:resource`. e.g. `https://haddenindustries.com/ontology/universal/reference-data/Currency`
+Every owned entity has at least one `rdfs:label`, and every label is a language-tagged literal. Several labels in the same language are allowed on one entity, and two different entities may share a label such as `"Bank"@en`; identical label triples collapse in RDF, so per-entity duplicates cannot occur.
 
-* [`dcterms:description`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/description/)
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  >A free-text account of the Dataset
+**Executable constraints:**
 
-  This property can be repeated for parallel language versions of the description.
+- `rdfs:label`: at least one value
+- `rdfs:label`: datatype `rdf:langString`
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the description.
+**Source:** Editing Policy Wiki W09 (lines 65-73); DEC-006; DEC-024
 
-  **MAY** be specified multiple times, but **MUST** be unique by language.
+### EP-PREFLABEL-LANGUAGE — Preferred labels (MUST)
 
-* [`dcterms:title`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/title/)
+Every owned entity has at least one `skos:prefLabel` in an English language variant (`en`, `en-GB`, `en-US`, ...). Preferred labels are language-tagged, at most one per language tag, and other languages remain allowed alongside the English one.
 
-  >A name given to the Dataset
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the title.
+**Executable constraints:**
 
-  **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+- `skos:prefLabel`: datatype `rdf:langString`
+- `skos:prefLabel`: at most one value per language
 
-* [`rdfs:label`](https://www.w3.org/TR/rdf-schema/#ch_label)
+**Source:** Editing Policy Wiki W12 (lines 92-94); DEC-014
 
-  >A human-readable version of the Dataset's name
+### EP-PREFLABEL-IRI — An English preferred label corresponds to the local name (MUST)
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the label.
+At least one English `skos:prefLabel` corresponds to the entity's local name: after removing spaces and punctuation and comparing without regard to case, the label equals the local name (underscores removed) or the local name after an optional `PascalCase_` prefix. A leading digit in the label may be written as its English word, so `3D Model` and `Three D Model` both correspond to `ThreeDModel`, and `Red` corresponds to `Colour_Red`. Additional English spellings and other languages may differ freely: `Colour`@en-GB and `Color`@en-US may coexist on `Colour`.
 
-  **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-**Optional Annotation Properties:**
+**Executable constraints:**
 
-* [`dcat:distribution`](https://www.w3.org/TR/vocab-dcat-3/#Property:dataset_distribution)
+- the entity: No English skos:prefLabel corresponds to the local name. (SPARQL-based check; see the policy source)
 
-  >An available Distribution for the Dataset
+**Source:** Editing Policy Wiki W11 (lines 84-90); DEC-003; DEC-013; DEC-014
 
-  **MUST** contain a non-empty `rdf:resource` referencing a `owl:NamedIndividual` with `@rdf:type` of [`dcat:Distribution`](<http://www.w3.org/ns/dcat#Distribution>).
+### EP-PREFLABEL-LABEL — Every preferred label is also a label (MUST)
 
-  **MAY** be specified multiple times.
+Each `skos:prefLabel` literal also appears as an `rdfs:label` of the same entity with exactly the same text and language tag. A preferred label whose text or language differs from every label, even by case or punctuation, fails. Extra labels beyond the preferred ones are allowed.
 
-* [`dcat:landingPage`](https://www.w3.org/TR/vocab-dcat-3/#Property:resource_landing_page)
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  >A web page that provides access to the Dataset, its Distributions and/or additional information
+**Executable constraints:**
 
-  It is intended to point to a landing page at the original data provider, not to a page on a site of a third party, such as an aggregator.
+- the entity: This skos:prefLabel has no identical rdfs:label. (SPARQL-based check; see the policy source)
 
-  **MAY** be specified multiple times.
+**Source:** Editing Policy Wiki W09 (lines 65-73); DEC-004; DEC-024
 
-* [`dcterms:accessRights`](https://www.w3.org/TR/vocab-dcat-3/#Property:resource_access_rights)
+### EP-DEFINITION — Definitions (MUST)
 
-  >Information that indicates whether the Dataset is publicly accessible, has access restrictions or is not public
+Every owned Class and NamedIndividual has at least one `skos:definition`. Properties may omit a definition. Whenever a definition is present on any owned entity it is language-tagged and there is at most one per language. Whether a definition is conceptually adequate remains a human review question.
 
-  **MUST** be specified only once.
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  **SHOULD** contain a non-empty `rdf:resource`. e.g `http://publications.europa.eu/resource/authority/access-right/PUBLIC`
+**Executable constraints:**
 
-### Distributions
+- `skos:definition`: datatype `rdf:langString`
+- `skos:definition`: at most one value per language
+- the entity: A Class or NamedIndividual carries at least one skos:definition. (SPARQL-based check; see the policy source)
 
-A distribution **MUST** declare an `@rdf:type` of [`dcat:Distribution`](<http://www.w3.org/ns/dcat#Distribution>).
+**Source:** Editing Policy Wiki W10 (lines 75-82); DEC-022; DEC-023
 
-> [!NOTE]
-> **URI Structure:** `https://haddenindustries.com/ontology/distribution/{Version 4 UUID}` where `version4Uuid` is the [(version 4) Universally Unique IDentifier (UUID)](https://datatracker.ietf.org/doc/html/rfc9562#name-uuid-version-4) in the lowercase [canonical string format](https://datatracker.ietf.org/doc/html/rfc9562#sampleStringUUID)
+### EP-DESCRIPTIVE-LANGUAGE — Descriptive text is language-tagged (MUST)
 
-**Required Annotation Properties:**
+On every owned subject (entities, the module header and owned axiom annotations), each value of the sixteen descriptive predicates is a language-tagged literal: `dcterms:alternative`, `dcterms:description`, `dcterms:title`, `rdfs:comment`, `rdfs:label`, `skos:altLabel`, `skos:changeNote`, `skos:definition`, `skos:editorialNote`, `skos:example`, `skos:hiddenLabel`, `skos:historyNote`, `skos:note`, `skos:prefLabel`, `skos:scopeNote` and `uc:acronym`. An untagged `skos:editorialNote` on an owned subject fails; foreign support terms and other predicates carry no such obligation.
 
-* [`dcat:accessURL`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_access_url)
+**Applies to:** every owned subject: entities, the module's ontology header and owned axiom nodes
 
-  >A URL that gives access to a Distribution of the Dataset
+**Executable constraints:**
 
-  The resource at the access URL may contain information about how to get the Dataset.
+- the entity: Descriptive text on an owned subject is a language-tagged literal. (SPARQL-based check; see the policy source)
 
-  **MUST** contain a non-empty `rdf:resource`. e.g. `https://www.six-group.com/en/products-services/financial-information/market-reference-data/data-standards.html`
+**Source:** Legacy validator P03 (line 213); DEC-023
 
-  **MAY** be specified multiple times.  
+### EP-DESCRIPTION-LANGUAGE — Descriptions are unique per language (MUST)
 
-* [`rdfs:label`](https://www.w3.org/TR/rdf-schema/#ch_label)
+`dcterms:description` is optional on owned entities. When present, there is at most one description per language tag; two distinct English descriptions fail, while descriptions in different languages pass. Datasets and distributions have their own description requirements in the DCAT profile.
 
-  >A human-readable version of the Distribution's name
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  **MUST** have a language attribute (`xml:lang`) to specify the language of the label.
+**Executable constraints:**
 
-  **MAY** be specified multiple times, but **MUST** be unique by text and language combination.
+- `dcterms:description`: at most one value per language
 
-**Optional Annotation Properties:**
+**Source:** Legacy validator P22 (line 544); DEC-023
 
-* [`dcat:downloadUrl`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_download_url)
+## Optional annotations
 
-  >A URL that is a direct link to a downloadable file in a given format
+Annotations that may be absent or repeated, with the constraints that apply when they are present.
 
-  **MUST** contain a non-empty `rdf:resource`. e.g. `https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-three.xml`
+### EP-OPTIONAL-ANNOTATIONS — Optional annotations (MUST)
 
-  **MAY** be specified multiple times.      
+`dcterms:references`, `dcterms:source` and `rdfs:seeAlso` are optional and may repeat; no value shape is imposed on them. An acronym (`uc:acronym`) is optional and, when present, language-tagged; the same acronym on two entities is allowed. When a definition is derived from an external source, the editor should cite it with `dcterms:source`; external derivation cannot be detected from the graph, so that recommendation is a human obligation.
 
-* [`dcat:mediaType`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_media_type)
+**Applies to:** every owned Class, NamedIndividual, ObjectProperty and DatatypeProperty in the validated module set, outside the DCAT dataset/ and distribution/ namespaces
 
-  >The media type of the Distribution as defined in the official register of media types managed by IANA
+**Executable constraints:**
 
-  **MUST** be specified only once.
+- `uc:acronym`: datatype `rdf:langString`
 
-  **MUST** be a URI from the [Internet Assigned Numbers Authority (IANA)](https://www.iana.org/) [Media Types register](https://www.iana.org/assignments/media-types/media-types.xhtml) e.g. `https://www.iana.org/assignments/media-types/image/gif`.
+**Source:** Editing Policy Wiki W13-W16 (lines 98-125); DEC-023; DEC-024
 
-* [`dcterms:format`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_format)
+## Axiom annotations
 
-  >The file format of the Distribution
+Constraints on owned owl:Axiom annotation nodes.
 
-  **MUST** be specified only once.
+### EP-AXIOM-POSITION — Axiom position is an integer (MUST)
 
-  **SHOULD** be a URI from the [Publications Office of the European Union's](https://op.europa.eu/web/eu-vocabularies/concept/-/resource?uri=http://publications.europa.eu/resource/authority/corporate-body/PUBL) [File type Controlled Vocabulary](https://op.europa.eu/en/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/file-type#) e.g. `http://publications.europa.eu/resource/authority/file-type/GIF`.
+On every owned `owl:Axiom` annotation node, named or anonymous, each `http://schema.org/position` value is an `xsd:integer`. The same predicate on a node that is not an axiom is outside this rule. The predicate is the actual `http://schema.org/` term, not an `https://` look-alike.
 
-* [`dcterms:language`](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/terms/language/)
+**Applies to:** every owned owl:Axiom annotation node, named or anonymous
 
-  >A language used in the Distribution
+**Executable constraints:**
 
-  This property can be repeated if the metadata is provided in multiple languages.
+- `schema:position`: datatype `xsd:integer`
 
-  **MUST** be a URI from the [Library of Congress Linked Data Service's](https://id.loc.gov/) [ISO639-1 Languages](https://id.loc.gov/vocabulary/iso639-1) vocabulary e.g. `http://id.loc.gov/vocabulary/iso639-1/en`.
+**Source:** Editing Policy Wiki W33 (lines 301-307); DEC-007
 
-* [`dcterms:license`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_license)
+## Datasets
 
-  >A licence under which the Distribution is made available
+The DCAT dataset profile for owned dataset individuals.
 
-  **MUST** be specified only once.
+### EP-DATASET-TYPE-IRI — Dataset type and IRI (MUST)
 
-  **MUST** contain a non-empty `rdf:resource`. e.g. `https://spdx.org/licenses/OGL-UK-3.0`      
+A dataset is explicitly typed both `owl:NamedIndividual` and `dcat:Dataset`, and its IRI is `https://haddenindustries.com/ontology/dataset/` followed by a canonical lowercase version-4 UUID. A subject in that namespace missing a type, or a `dcat:Dataset` outside it, fails; an uppercase or non-version-4 suffix fails. Dataset individuals follow this profile instead of the generic PascalCase naming rules.
 
-* [`dcterms:rights`](https://www.w3.org/TR/vocab-dcat-3/#Property:distribution_rights)
+**Applies to:** every owned subject in the dataset/ namespace or explicitly typed dcat:Dataset
 
-  >A statement that specifies rights associated with the Distribution
+**Executable constraints:**
 
-  **MAY** be specified multiple times.
+- `rdf:type`: includes the value `dcat:Dataset`
+- `rdf:type`: includes the value `owl:NamedIndividual`
+- the entity: node kind `sh:IRI`
+- the entity: matches the pattern `^https://haddenindustries\.com/ontology/dataset/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`
 
-  **SHOULD** contain a non-empty `rdf:resource`. e.g. `https://www.six-group.com/en/services/legal/terms-and-conditions/terms-of-use.html`
+**Source:** Editing Policy Wiki W19 (lines 151-161, 222-227); DEC-012
 
----
+### EP-DATASET-REQUIRED — Required dataset metadata (MUST)
 
-## Within owl:Axiom
+A dataset has at least one `dcat:theme` and every theme is an IRI; at least one `dcterms:title`, one `dcterms:description` and one `rdfs:label`, each language-tagged and not blank; and at most one description per language. Distinct titles or labels in the same language remain allowed.
 
-* [`schema:position`](https://schema.org/position)
+**Applies to:** every owned subject in the dataset/ namespace or explicitly typed dcat:Dataset
 
-  >Specifies the position of an item in a series or sequence of items
+**Executable constraints:**
 
-  **MUST** have the data type of [`xsd:integer`](https://www.w3.org/TR/xmlschema11-2/#integer).
+- `dcterms:description`: at least one value
+- `dcterms:description`: datatype `rdf:langString`
+- `dcterms:description`: matches the pattern `\S`
+- `dcterms:description`: at most one value per language
+- `rdfs:label`: at least one value
+- `rdfs:label`: datatype `rdf:langString`
+- `rdfs:label`: matches the pattern `\S`
+- `dcat:theme`: at least one value
+- `dcat:theme`: node kind `sh:IRI`
+- `dcterms:title`: at least one value
+- `dcterms:title`: datatype `rdf:langString`
+- `dcterms:title`: matches the pattern `\S`
+
+**Source:** Editing Policy Wiki W20-W22 (lines 164-194); DEC-023; DEC-024
+
+### EP-DATASET-DISTRIBUTION — Dataset distributions (MUST)
+
+`dcat:distribution` is optional and may repeat. Every value is an IRI that the validated module set explicitly types both `owl:NamedIndividual` and `dcat:Distribution`; the declaration must be present in the local context, never fetched. A literal, an untyped target or a target of another type fails.
+
+**Applies to:** every owned subject in the dataset/ namespace or explicitly typed dcat:Dataset
+
+**Executable constraints:**
+
+- `dcat:distribution`: node kind `sh:IRI`
+
+**Source:** Editing Policy Wiki W23 (lines 198-204); DEC-008
+
+### EP-DATASET-LANDING — Landing pages (SHOULD, human review)
+
+`dcat:landingPage` is optional and may repeat. Point it at the original data provider's page for the dataset rather than an intermediary. Whether a page belongs to the original provider is a human judgement; no cardinality, IRI shape or ownership check is executed.
+
+**Review obligation:** this clause is discharged by human review and recorded in the pull request; no executable check establishes it.
+
+**Source:** Editing Policy Wiki W24 (lines 206-212); DEC-008
+
+### EP-DATASET-ACCESS-RIGHTS — Access rights cardinality (MUST)
+
+`dcterms:accessRights` is optional; a dataset carries at most one value.
+
+**Applies to:** every owned subject in the dataset/ namespace or explicitly typed dcat:Dataset
+
+**Executable constraints:**
+
+- `dcterms:accessRights`: at most one value
+
+**Source:** Editing Policy Wiki W25 (lines 214-220); DEC-008
+
+### EP-DATASET-ACCESS-RIGHTS-IRI — Access rights should be an IRI (SHOULD)
+
+When present, `dcterms:accessRights` should be an IRI such as a term of the EU access-right authority table; a literal is reported as a warning. No membership in a particular vocabulary is required.
+
+**Applies to:** every owned subject in the dataset/ namespace or explicitly typed dcat:Dataset
+
+**Executable constraints:**
+
+- `dcterms:accessRights`: node kind `sh:IRI` — recommendation (SHOULD), reported as a warning
+
+**Source:** Editing Policy Wiki W25 (lines 214-220); DEC-008
+
+## Distributions
+
+The DCAT distribution profile for owned distribution individuals.
+
+### EP-DISTRIBUTION-REQUIRED — Distribution type, IRI and required metadata (MUST)
+
+A distribution is explicitly typed both `owl:NamedIndividual` and `dcat:Distribution`; its IRI is `https://haddenindustries.com/ontology/distribution/` followed by a canonical lowercase version-4 UUID. It has at least one `dcat:accessURL`, every access URL is an IRI, and at least one language-tagged, non-blank `rdfs:label`. Every supplied value is checked: a valid first access URL cannot hide an invalid second one.
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- `dcat:accessURL`: at least one value
+- `dcat:accessURL`: node kind `sh:IRI`
+- `rdf:type`: includes the value `dcat:Distribution`
+- `rdf:type`: includes the value `owl:NamedIndividual`
+- `rdfs:label`: at least one value
+- `rdfs:label`: datatype `rdf:langString`
+- `rdfs:label`: matches the pattern `\S`
+- the entity: node kind `sh:IRI`
+- the entity: matches the pattern `^https://haddenindustries\.com/ontology/distribution/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`
+
+**Source:** Editing Policy Wiki W19 and W26 (lines 222-247); DEC-012; DEC-024
+
+### EP-DISTRIBUTION-DOWNLOAD — Download URLs (MUST)
+
+`dcat:downloadURL` is optional and may repeat; every value is an IRI. The predicate is the standard `dcat:downloadURL` (the earlier `downloadUrl` spelling is not accepted as an alias).
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- `dcat:downloadURL`: node kind `sh:IRI`
+
+**Source:** Editing Policy Wiki W27 (lines 251-257); DEC-008; DEC-011
+
+### EP-DISTRIBUTION-MEDIA — Media type (MUST)
+
+`dcat:mediaType` is optional; at most one value, and it is an IRI that is a member of the pinned IANA Media Types snapshot (for example `https://www.iana.org/assignments/media-types/image/gif`). A fabricated IRI under the correct prefix, a literal, or two values fail.
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- `dcat:mediaType`: at most one value
+- `dcat:mediaType`: node kind `sh:IRI`
+- the entity: dcat:mediaType is a member of the pinned IANA Media Types snapshot. (SPARQL-based check; see the policy source)
+
+**Source:** Editing Policy Wiki W28 (lines 259-265); DEC-008
+
+### EP-DISTRIBUTION-FORMAT — Format cardinality (MUST)
+
+`dcterms:format` is optional; a distribution carries at most one value.
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- `dcterms:format`: at most one value
+
+**Source:** Editing Policy Wiki W29 (lines 267-273); DEC-008
+
+### EP-DISTRIBUTION-FORMAT-EU — Format should be an EU file type (SHOULD)
+
+When present, `dcterms:format` should be a member of the pinned EU Vocabularies File Type snapshot (for example `http://publications.europa.eu/resource/authority/file-type/GIF`); a non-member is reported as a warning.
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- the entity: dcterms:format should be a member of the pinned EU file-type snapshot. (SPARQL-based check; see the policy source) — recommendation (SHOULD), reported as a warning
+
+**Source:** Editing Policy Wiki W29 (lines 267-273); DEC-008
+
+### EP-DISTRIBUTION-LANGUAGE — Languages (MUST)
+
+`dcterms:language` is optional and may repeat; every value is a member of the pinned Library of Congress ISO 639-1 snapshot (for example `http://id.loc.gov/vocabulary/iso639-1/en`). A plausible but unregistered code, a term of another vocabulary, or a literal fails. Authority IRIs are compared exactly as supplied, without http/https aliasing.
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- the entity: Every dcterms:language is a member of the pinned LOC ISO 639-1 snapshot. (SPARQL-based check; see the policy source)
+
+**Source:** Editing Policy Wiki W30 (lines 275-281); DEC-008
+
+### EP-DISTRIBUTION-LICENCE — Licence (MUST)
+
+`dcterms:license` is optional; at most one value, and it is an IRI. Membership in SPDX or any other list is not required.
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- `dcterms:license`: at most one value
+- `dcterms:license`: node kind `sh:IRI`
+
+**Source:** Editing Policy Wiki W31 (lines 283-289); DEC-008
+
+### EP-DISTRIBUTION-RIGHTS — Rights should be IRIs (SHOULD)
+
+`dcterms:rights` is optional and may repeat; each value should be an IRI. A literal is reported as a warning and no maximum is imposed.
+
+**Applies to:** every owned subject in the distribution/ namespace or explicitly typed dcat:Distribution
+
+**Executable constraints:**
+
+- `dcterms:rights`: node kind `sh:IRI` — recommendation (SHOULD), reported as a warning
+
+**Source:** Editing Policy Wiki W32 (lines 291-297); DEC-008
+
+## Human review
+
+Obligations whose truth is established by human review, not by SHACL.
+
+### EP-HUMAN-CONCEPT-REUSE — Search for an existing concept before adding one (MUST, human review)
+
+Before creating a new Class, NamedIndividual or property, search the latest active ontologies for an existing concept with the same meaning, including synonyms and differently spelled designations. If a concept exists, reuse it; if a broader concept exists, add the new one beneath it. A graph that passes every executable rule can still duplicate an existing concept, so this obligation is discharged only by the reviewer's search and judgement, which the pull request must describe.
+
+**Review obligation:** this clause is discharged by human review and recorded in the pull request; no executable check establishes it.
+
+**Source:** Editing Policy Wiki W02 (lines 27-29)
